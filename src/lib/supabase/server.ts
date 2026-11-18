@@ -27,3 +27,14 @@ export function createPublicSupabaseClient() {
   const { url, key } = supabaseConfig();
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 }
+
+// Server-only admin client using the service role key — bypasses RLS.
+// NEVER expose this key to the browser or any NEXT_PUBLIC_ variable.
+export function createServiceSupabaseClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !serviceKey) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not configured.');
+  return createClient(url, serviceKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+}

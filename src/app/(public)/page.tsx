@@ -4,7 +4,7 @@ import { loadSiteData, pageOf, settingsOf } from '@/lib/site-data';
 import { pageMetadata } from '@/lib/metadata';
 import { text } from '@/lib/content';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 60;
 export async function generateMetadata() { const content = await loadSiteData(); return pageMetadata(pageOf(content, 'home'), content, 'RADAR Centre'); }
 export default async function HomePage() {
   const content = await loadSiteData();

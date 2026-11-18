@@ -1,12 +1,10 @@
 import 'server-only';
+import { unstable_cache } from 'next/cache';
 import { seedData, seedCollections } from '@/data/seed';
 import { createPublicSupabaseClient } from '@/lib/supabase/server';
 import { isPreview } from '@/lib/supabase/config';
 import type { ContentRecord, PublicData } from '@/types/content';
 
-// Public rendering only ever receives published snapshots. Draft `data` never
-// leaves the database for anonymous visitors: the public_* views project
-// published_data exclusively.
 function publishedOnly(record: ContentRecord): ContentRecord {
   const { published_data, ...rest } = record;
   return { ...rest, data: published_data ?? record.data };
@@ -22,8 +20,7 @@ function previewData(): PublicData {
   return result;
 }
 
-export async function getPublicData(): Promise<PublicData> {
-  if (isPreview()) return previewData();
+async function fetchPublicData(): Promise<PublicData> {
   const supabase = createPublicSupabaseClient();
   const entries = await Promise.all(seedCollections.map(async collection => {
     const { data, error } = await supabase
@@ -37,4 +34,17 @@ export async function getPublicData(): Promise<PublicData> {
   const result = { preview: false } as PublicData;
   for (const [collection, records] of entries) result[collection] = records;
   return result;
+}
+
+// Cache public data for 60 seconds across all requests.
+// The admin publish action should call revalidateTag('public-data') to bust this.
+const getCachedPublicData = unstable_cache(
+  fetchPublicData,
+  ['public-data'],
+  { revalidate: 60, tags: ['public-data'] },
+);
+
+export async function getPublicData(): Promise<PublicData> {
+  if (isPreview()) return previewData();
+  return getCachedPublicData();
 }

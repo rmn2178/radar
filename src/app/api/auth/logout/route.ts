@@ -1,13 +1,11 @@
-import { createServerSupabaseClient } from '@/lib/supabase/server';
-import { isConfigured } from '@/lib/supabase/config';
+import { clearAdminSession } from '@/lib/auth/session';
 import { apiFailure, json } from '@/lib/http';
 
 export async function POST() {
   try {
-    if (isConfigured()) {
-      const supabase = await createServerSupabaseClient();
-      await supabase.auth.signOut();
-    }
+    await clearAdminSession();
     return json({ ok: true });
-  } catch (cause) { return apiFailure(cause); }
+  } catch (cause) {
+    return apiFailure(cause);
+  }
 }
