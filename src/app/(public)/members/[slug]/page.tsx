@@ -16,6 +16,10 @@ export default async function MemberPage({ params }: { params: Promise<{ slug: s
   const member = content.members.find(m => m.slug === slug);
   if (!member) notFound();
   const image = text(member.data, 'profile_image');
+  const ratio = text(member.data, 'portrait_ratio', 'portrait');
+  const accent = text(member.data, 'accent_color', 'teal');
+  const ratioMap: Record<string, string> = { square: '1/1', portrait: '4/5', wide: '3/2', circle: '1/1' };
+  const isCircle = ratio === 'circle';
   const projects = content.projects.filter(project => text(project.data, 'mentor') === member.title || strings(project.data, 'contributors').includes(member.title));
   const events = content.events.filter(event => strings(event.data, 'participants').some(participant => participant.includes(member.title)));
   return (
@@ -23,9 +27,13 @@ export default async function MemberPage({ params }: { params: Promise<{ slug: s
       <section className="section"><div className="container">
         <BackLink href="/members" label="All members" />
         <div className="member-detail">
-          <Reveal className="member-detail-portrait">{image ? <MediaImage src={image} alt={member.title} priority /> : <PlaceholderArt kind="member" label={member.title} />}</Reveal>
+          <Reveal className="member-detail-portrait">
+            <div style={{ aspectRatio: ratioMap[ratio] ?? '4/5', borderRadius: isCircle ? '50%' : undefined, overflow: 'hidden', height: '100%' }}>
+              {image ? <MediaImage src={image} alt={member.title} priority /> : <PlaceholderArt kind="member" label={member.title} />}
+            </div>
+          </Reveal>
           <Reveal delay={0.1} className="member-detail-info">
-            <p className="eyebrow">{text(member.data, 'category', 'Faculty')}</p>
+            <p className={`eyebrow eyebrow-${accent}`}>{text(member.data, 'category', 'Faculty')}</p>
             <h1 className="detail-title">{member.title}</h1>
             <p className="member-designation">{text(member.data, 'designation')}</p>
             <p className="member-department"><GraduationCap size={16} strokeWidth={1.75} />{text(member.data, 'department')}</p>

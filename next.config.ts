@@ -1,7 +1,19 @@
 import type { NextConfig } from 'next';
 const storage = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const config: NextConfig = {
-  images: { remotePatterns: storage ? [{ protocol: 'https', hostname: new URL(storage).hostname, pathname: '/storage/v1/object/public/radar-media/**' }] : [] },
+  images: {
+    remotePatterns: [
+      // Supabase storage
+      ...(storage ? [{ protocol: 'https' as const, hostname: new URL(storage).hostname, pathname: '/storage/v1/object/public/radar-media/**' }] : []),
+      // Allow any HTTPS or HTTP image host (CMS content may reference arbitrary domains)
+      { protocol: 'https' as const, hostname: '**' },
+      { protocol: 'http' as const, hostname: '**' },
+    ],
+    // Silently pass through images that can't be optimized (e.g. SVGs, unsupported formats)
+    dangerouslyAllowSVG: true,
+    contentDispositionType: 'attachment',
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+  },
   async headers() {
     return [{ source: '/(.*)', headers: [
       { key: 'X-Content-Type-Options', value: 'nosniff' },
