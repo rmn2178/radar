@@ -34,7 +34,7 @@ export function SiteHeader({ settings, navigation }: Props) {
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}${text(settings?.data, 'header_variant') === 'compact' ? ' is-compact' : ''}`}>
       <div className="header-inner">
         <Link href="/" className="brand-radar" aria-label={`${siteName} home`}>
-          <Image src={radarLogo} alt="RADAR Centre emblem" width={64} height={64} priority className="logo-radar" />
+          <Image src={radarLogo} alt="RADAR Centre emblem" width={80} height={80} priority className="logo-radar" unoptimized />
           <span className="brand-wordmark">{siteName}</span>
         </Link>
         <nav className="desktop-nav" aria-label="Primary">

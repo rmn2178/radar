@@ -1,8 +1,11 @@
-import type { NextRequest } from 'next/server';
-import { refreshSession } from '@/lib/supabase/proxy';
+import { NextResponse, type NextRequest } from 'next/server';
 
+// Admin authorization is an HMAC-signed application cookie verified in
+// requireAdmin/requireAdminApi; no Supabase session refresh is needed here.
 export function proxy(request: NextRequest) {
-  return refreshSession(request);
+  const response = NextResponse.next({ request });
+  response.headers.set('Cache-Control', 'private, no-store');
+  return response;
 }
 
 export const config = { matcher: ['/admin/:path*', '/api/admin/:path*', '/api/auth/:path*'] };

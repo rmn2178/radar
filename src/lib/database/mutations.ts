@@ -14,12 +14,12 @@ export async function fetchRecord(supabase: SupabaseClient, collection: Collecti
   return data as ContentRecord | null;
 }
 
-export async function logActivity(supabase: SupabaseClient, actor: string, action: string, entityType: string, entityId: string | null): Promise<void> {
+export async function logActivity(supabase: SupabaseClient, actor: string | null, action: string, entityType: string, entityId: string | null): Promise<void> {
   const { error } = await supabase.from('admin_activity_logs').insert({ actor, action, entity_type: entityType, entity_id: entityId });
   if (error) console.error('[radar] activity log insert failed:', error.message);
 }
 
-async function snapshotRevision(supabase: SupabaseClient, actor: string, collection: Collection, current: ContentRecord): Promise<void> {
+async function snapshotRevision(supabase: SupabaseClient, actor: string | null, collection: Collection, current: ContentRecord): Promise<void> {
   const { error } = await supabase.from('content_revisions').insert({ entity_type: collection, entity_id: current.id, snapshot: current, created_by: actor });
   if (error) throw new ApiError(500, 'The revision could not be saved; the change was not applied.');
   // Keep the most recent 20 revisions per entity.
@@ -34,7 +34,7 @@ function conflictMessage(collection: Collection, message: string): ApiError {
   return new ApiError(500, 'The record could not be saved. Please try again.');
 }
 
-export async function saveRecord(supabase: SupabaseClient, actor: string, collection: Collection, input: unknown, intent: SaveIntent): Promise<ContentRecord> {
+export async function saveRecord(supabase: SupabaseClient, actor: string | null, collection: Collection, input: unknown, intent: SaveIntent): Promise<ContentRecord> {
   const parsed = recordSchema(collection).parse(input);
   const id = parsed.id ?? crypto.randomUUID();
   const current = await fetchRecord(supabase, collection, id);
@@ -63,7 +63,7 @@ export async function saveRecord(supabase: SupabaseClient, actor: string, collec
   return data as ContentRecord;
 }
 
-export async function deleteRecord(supabase: SupabaseClient, actor: string, collection: Collection, id: string): Promise<void> {
+export async function deleteRecord(supabase: SupabaseClient, actor: string | null, collection: Collection, id: string): Promise<void> {
   if (collection === 'site_settings') throw new ApiError(400, 'Website settings cannot be deleted. Edit them instead.');
   const current = await fetchRecord(supabase, collection, id);
   if (!current) throw new ApiError(404, 'This record no longer exists.');
@@ -73,7 +73,7 @@ export async function deleteRecord(supabase: SupabaseClient, actor: string, coll
   await logActivity(supabase, actor, 'content.delete', collection, id);
 }
 
-export async function restoreRevision(supabase: SupabaseClient, actor: string, revisionId: string): Promise<ContentRecord> {
+export async function restoreRevision(supabase: SupabaseClient, actor: string | null, revisionId: string): Promise<ContentRecord> {
   const { data: revision, error } = await supabase.from('content_revisions').select('id,entity_type,entity_id,snapshot').eq('id', revisionId).maybeSingle();
   if (error || !revision) throw new ApiError(404, 'This revision could not be found.');
   const collection = revision.entity_type as Collection;

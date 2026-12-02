@@ -2,20 +2,7 @@ import { z } from 'zod';
 import { collections, sectionTypes, type Collection, type CollectionDefinition, type ContentData, type FieldDefinition, type Section } from '@/types/content';
 const f = (key: string, label: string, kind: FieldDefinition['kind'] = 'text', options?: string[]): FieldDefinition => ({ key, label, kind, ...(options ? { options } : {}) });
 export const definitions: Record<Collection, CollectionDefinition> = {
-  members: { label: 'Members', singular: 'Member', fields: [
-    f('designation','Designation'),f('department','Department'),
-    f('category','Category','select',['Faculty','Student Members','Research Associates','External Collaborators']),
-    f('biography','Biography','textarea'),f('profile_image','Portrait','image'),
-    f('research_interests','Research interests','list'),
-    f('email','Email','email'),f('linkedin_url','LinkedIn','url'),f('google_scholar_url','Google Scholar','url'),f('website_url','Website','url'),
-    // Layout / canvas fields
-    f('card_size','Card size','select',['small','medium','large']),
-    f('portrait_ratio','Portrait shape','select',['square','portrait','wide','circle']),
-    f('card_style','Card style','select',['default','minimal','bordered','elevated']),
-    f('show_research_chips','Show research chips','checkbox'),
-    f('show_social_links','Show social links on card','checkbox'),
-    f('accent_color','Accent colour','select',['teal','navy','gold','none']),
-  ] },
+  members: { label: 'Members', singular: 'Member', fields: [f('designation','Designation'),f('department','Department'),f('category','Category','select',['Faculty','Student Members','Research Associates','External Collaborators']),f('biography','Biography','textarea'),f('profile_image','Portrait','image'),f('research_interests','Research interests','list'),f('email','Email','email'),f('linkedin_url','LinkedIn','url'),f('google_scholar_url','Google Scholar','url'),f('website_url','Website','url')] },
   events: { label:'Events',singular:'Event',fields:[f('category','Category','select',['Outreach','Workshops','Industrial Visits','Exhibitions','Knowledge Sharing','Other']),f('start_date','Start date','date'),f('end_date','End date','date'),f('venue','Venue'),f('short_description','Short description','textarea'),f('full_description','Full description','textarea'),f('outcomes','Outcomes','textarea'),f('cover_image','Cover image','image'),f('gallery','Gallery','gallery'),f('participants','Participants','list'),f('related_projects','Related project slugs','list'),f('registration_url','Registration URL','url'),f('external_report_url','Report URL','url')] },
   projects: { label:'Projects',singular:'Project',fields:[f('category','Category','select',['Medical Imaging','Healthcare AI','Assistive Technology','Biomedical Engineering','Other Research']),f('short_description','Short description','textarea'),f('problem_statement','Problem statement','textarea'),f('research_motivation','Research motivation','textarea'),f('research_approach','Research approach','textarea'),f('solution','Proposed solution','textarea'),f('technologies','Technology stack','list'),f('mentor','Faculty mentor'),f('contributors','Student contributors','list'),f('research_year','Research year','number'),f('project_status','Project status','select',['Details pending','Research','In development','Demonstrated','Completed']),f('cover_image','Cover image','image'),f('gallery','Gallery','gallery'),f('github_url','GitHub URL','url'),f('demo_url','Demo URL','url'),f('publication_url','Publication URL','url')] },
   research_areas:{label:'Research Areas',singular:'Research area',fields:[f('description','Short description','textarea'),f('extended_description','Extended description','textarea'),f('icon','Icon','select',['scan','brain','activity','radio','layers','heart']),f('cover_image','Cover image','image')]},
@@ -66,7 +53,10 @@ export const sectionSchema = z.object({id:z.string().min(1).max(100),type:z.enum
   const result=dataSchema(sectionFields(section.type)).safeParse(section.data);
   if(!result.success) for(const issue of result.error.issues) ctx.addIssue({code:'custom',path:['data',...issue.path],message:issue.message});
 });
-export const recordEnvelopeSchema=z.object({id:z.uuid().optional(),title:z.string().trim().min(1).max(240),slug:z.string().min(1).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),status:z.enum(['draft','published','archived']),display_order:z.number().int().min(0).max(100000),is_featured:z.boolean(),data:z.record(z.string(),z.unknown())}).strict();
+// Unknown keys (published_data, created_at, updated_at) are stripped rather
+// than rejected: admin components send the full record envelope back when
+// reordering or re-publishing, and the server rebuilds those columns itself.
+export const recordEnvelopeSchema=z.object({id:z.uuid().optional(),title:z.string().trim().min(1).max(240),slug:z.string().min(1).max(160).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/),status:z.enum(['draft','published','archived']),display_order:z.number().int().min(0).max(100000),is_featured:z.boolean(),data:z.record(z.string(),z.unknown())}).strip();
 export function recordSchema(collection:Collection){return recordEnvelopeSchema.superRefine((record,ctx)=>{
   const schema=collection==='pages'?dataSchema(definitions.pages.fields).extend({sections:z.array(sectionSchema).max(100)}):dataSchema(definitions[collection].fields);
   const result=schema.safeParse(record.data);

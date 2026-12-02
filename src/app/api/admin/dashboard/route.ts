@@ -9,7 +9,7 @@ export async function GET() {
     const counts: Record<string, { total: number; published: number }> = {};
     await Promise.all(collections.map(async collection => {
       const { data, error } = await supabase.from(collection).select('status');
-      if (error) { console.error('[dashboard-rls]', collection, JSON.stringify(error)); throw new ApiError(500, 'Dashboard counts could not be loaded.'); }
+      if (error) throw new ApiError(500, 'Dashboard counts could not be loaded.');
       const rows = data ?? [];
       counts[collection] = { total: rows.length, published: rows.filter(row => row.status === 'published').length };
     }));

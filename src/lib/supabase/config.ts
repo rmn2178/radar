@@ -32,8 +32,25 @@ export function supabaseConfig() {
   return { url, key };
 }
 
+// Server-only service key for admin database + storage operations.
+export function serviceSecretKey(): string {
+  const key = process.env.SUPABASE_SECRET_KEY?.trim();
+  if (!key) throw new Error('SUPABASE_SECRET_KEY is not configured on the server.');
+  if (!key.startsWith('sb_secret_')) throw new Error('SUPABASE_SECRET_KEY must be a service secret key.');
+  return key;
+}
 export function adminLoginEmail(): string {
   const email = process.env.RADAR_ADMIN_LOGIN_EMAIL?.trim().toLowerCase();
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Admin login is not configured.');
   return email;
+}
+export function adminLoginPassword(): string {
+  const password = process.env.RADAR_ADMIN_LOGIN_PASSWORD ?? '';
+  if (!password || password.length < 8) throw new Error('Admin login password is not configured.');
+  return password;
+}
+export function adminSessionSecret(): string {
+  const secret = process.env.RADAR_ADMIN_SESSION_SECRET?.trim();
+  if (!secret || secret.length < 32) throw new Error('RADAR_ADMIN_SESSION_SECRET (32+ chars) is not configured.');
+  return secret;
 }

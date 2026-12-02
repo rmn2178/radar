@@ -26,7 +26,7 @@ export async function PATCH(request: Request) {
     const status = statusSchema.parse(body?.status);
     const { error } = await supabase.from('contact_messages').update({ status }).eq('id', id);
     if (error) throw new ApiError(500, 'The enquiry could not be updated. Please try again.');
-    await logActivity(supabase, user.id, `enquiry.${status}`, 'contact_messages', id);
+    await logActivity(supabase, user.id ?? null, `enquiry.${status}`, 'contact_messages', id);
     return json({ ok: true });
   } catch (cause) { return apiFailure(cause); }
 }
@@ -39,7 +39,7 @@ export async function DELETE(request: Request) {
     const id = z.uuid().parse(body?.id);
     const { error } = await supabase.from('contact_messages').delete().eq('id', id);
     if (error) throw new ApiError(500, 'The enquiry could not be deleted. Please try again.');
-    await logActivity(supabase, user.id, 'enquiry.delete', 'contact_messages', id);
+    await logActivity(supabase, user.id ?? null, 'enquiry.delete', 'contact_messages', id);
     return json({ ok: true });
   } catch (cause) { return apiFailure(cause); }
 }

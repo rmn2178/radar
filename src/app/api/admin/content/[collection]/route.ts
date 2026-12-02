@@ -33,7 +33,7 @@ export async function POST(request: Request, context: { params: Promise<{ collec
     const { supabase, user } = await requireAdminApi();
     const body = await readJson(request) as { record?: unknown; intent?: unknown } | null;
     const intent: SaveIntent = intentSchema.parse(body?.intent ?? 'draft');
-    const record = await saveRecord(supabase, user.id, collection, body?.record, intent);
+    const record = await saveRecord(supabase, user.id ?? null, collection, body?.record, intent);
     return json({ record });
   } catch (cause) { return apiFailure(cause); }
 }
@@ -45,7 +45,7 @@ export async function DELETE(request: Request, context: { params: Promise<{ coll
     const { supabase, user } = await requireAdminApi();
     const body = await readJson(request) as { id?: unknown } | null;
     const id = z.uuid().parse(body?.id);
-    await deleteRecord(supabase, user.id, collection, id);
+    await deleteRecord(supabase, user.id ?? null, collection, id);
     return json({ ok: true });
   } catch (cause) { return apiFailure(cause); }
 }

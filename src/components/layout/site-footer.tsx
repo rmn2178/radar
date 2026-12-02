@@ -18,7 +18,7 @@ export function SiteFooter({ content }: { content: PublicData }) {
       <div className="container footer-grid">
         <div className="footer-brand">
           <div className="footer-logos">
-            <Image src={text(data, 'radar_logo', '/brand/radar-logo.png')} alt="RADAR Centre emblem" width={72} height={72} className="logo-radar" />
+            <Image src={text(data, 'radar_logo', '/brand/radar-logo.png')} alt="RADAR Centre emblem" width={96} height={96} className="logo-radar" unoptimized />
             <Image src={text(data, 'rit_logo', '/brand/rit-logo.jpg')} alt="Rajalakshmi Institute of Technology" width={170} height={44} className="logo-rit" />
           </div>
           <p>{text(data, 'footer_description')}</p>

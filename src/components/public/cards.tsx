@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowUpRight, Mail, MapPin } from 'lucide-react';
+import { ArrowUpRight, MapPin } from 'lucide-react';
 import type { ContentRecord } from '@/types/content';
 import { dateLabel, eventStatus, strings, text } from '@/lib/content';
 import { MediaImage } from '@/components/ui/media-image';
@@ -7,42 +7,15 @@ import { PlaceholderArt } from './placeholder-art';
 import { ResearchIcon } from './research-icon';
 
 export function MemberCard({ member }: { member: ContentRecord }) {
-  const image       = text(member.data, 'profile_image');
-  const cardSize    = text(member.data, 'card_size', 'medium');
-  const ratio       = text(member.data, 'portrait_ratio', 'portrait');
-  const cardStyle   = text(member.data, 'card_style', 'default');
-  const accent      = text(member.data, 'accent_color', 'teal');
-  const showChips   = member.data.show_research_chips !== false;
-  const showSocial  = member.data.show_social_links === true;
-
-  const ratioMap: Record<string, string> = { square: '1/1', portrait: '4/5', wide: '3/2', circle: '1/1' };
-  const isCircle = ratio === 'circle';
-
-  const sizeClass  = cardSize === 'large' ? ' member-card-large' : cardSize === 'small' ? ' member-card-small' : '';
-  const styleClass = cardStyle === 'minimal' ? ' member-card-minimal' : cardStyle === 'bordered' ? ` member-card-bordered member-card-accent-${accent}` : cardStyle === 'elevated' ? ' member-card-elevated' : '';
-
+  const image = text(member.data, 'profile_image');
   return (
-    <Link href={`/members/${member.slug}`} className={`member-card${sizeClass}${styleClass}`}>
-      <div className="member-portrait" style={{ aspectRatio: ratioMap[ratio] ?? '4/5', borderRadius: isCircle ? '50%' : undefined, overflow: 'hidden' }}>
-        {image
-          ? <MediaImage src={image} alt={member.title} sizes="(max-width: 640px) 100vw, 30vw" />
-          : <PlaceholderArt kind="member" label={member.title} />}
-      </div>
+    <Link href={`/members/${member.slug}`} className="member-card">
+      <div className="member-portrait">{image ? <MediaImage src={image} alt={member.title} sizes="(max-width: 640px) 100vw, 30vw" /> : <PlaceholderArt kind="member" label={member.title} />}</div>
       <div className="member-card-body">
         <h3>{member.title}</h3>
-        <p className={`member-designation member-designation-${accent}`}>{text(member.data, 'designation')}</p>
+        <p className="member-designation">{text(member.data, 'designation')}</p>
         <p className="member-department">{text(member.data, 'department')}</p>
-        {showChips && strings(member.data, 'research_interests').length > 0 && (
-          <div className="chip-row">
-            {strings(member.data, 'research_interests').slice(0, 3).map(interest => <span key={interest} className="chip">{interest}</span>)}
-          </div>
-        )}
-        {showSocial && (text(member.data, 'email') || text(member.data, 'linkedin_url')) && (
-          <div className="member-card-links">
-            {text(member.data, 'email') && <span className="member-card-link"><Mail size={12} />Email</span>}
-            {text(member.data, 'linkedin_url') && <span className="member-card-link"><ArrowUpRight size={12} />LinkedIn</span>}
-          </div>
-        )}
+        {strings(member.data, 'research_interests').length > 0 && <div className="chip-row">{strings(member.data, 'research_interests').slice(0, 3).map(interest => <span key={interest} className="chip">{interest}</span>)}</div>}
       </div>
     </Link>
   );

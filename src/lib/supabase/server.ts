@@ -2,7 +2,7 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
-import { supabaseConfig } from './config';
+import { supabaseConfig, serviceSecretKey } from './config';
 
 export async function createServerSupabaseClient() {
   const { url, key } = supabaseConfig();
@@ -27,14 +27,12 @@ export function createPublicSupabaseClient() {
   const { url, key } = supabaseConfig();
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 }
-
-// Server-only admin client using the service role key — bypasses RLS.
-// NEVER expose this key to the browser or any NEXT_PUBLIC_ variable.
+// Admin operations use the service key server-side only. The admin session is
+// an application-level signed cookie (hardcoded credentials), not Supabase Auth,
+// so writes go through this client which bypasses RLS. Keep this function
+// server-only: the secret key must never reach the browser bundle.
 export function createServiceSupabaseClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
-  if (!url || !serviceKey) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not configured.');
-  return createClient(url, serviceKey, {
-    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-  });
+  const { url } = supabaseConfig();
+  const key = serviceSecretKey();
+  return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
 }

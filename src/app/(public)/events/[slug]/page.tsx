@@ -6,7 +6,7 @@ import type { ContentRecord } from '@/types/content';
 import { BackLink, CoverFrame, ExternalLinks, GalleryGrid, ProseBlock } from '@/components/public/detail';
 import { ProjectCard } from '@/components/public/cards';
 import { Reveal } from '@/components/ui/reveal';
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) { const { slug } = await params; const content = await loadSiteData(); const event = content.events.find(e => e.slug === slug); if (!event) notFound(); return { title: event.title, description: text(event.data, 'short_description') }; }
 export default async function EventPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

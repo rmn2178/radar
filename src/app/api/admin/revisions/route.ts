@@ -27,7 +27,7 @@ export async function POST(request: Request) {
     const { supabase, user } = await requireAdminApi();
     const body = await readJson(request) as { id?: unknown } | null;
     const id = z.uuid().parse(body?.id);
-    const record = await restoreRevision(supabase, user.id, id);
+    const record = await restoreRevision(supabase, user.id ?? null, id);
     return json({ record });
   } catch (cause) { return apiFailure(cause); }
 }

@@ -1,11 +1,11 @@
-import { clearAdminSession } from '@/lib/auth/session';
+import { cookies } from 'next/headers';
 import { apiFailure, json } from '@/lib/http';
+import { SESSION_COOKIE } from '@/lib/auth/require-admin';
 
 export async function POST() {
   try {
-    await clearAdminSession();
+    const store = await cookies();
+    store.delete(SESSION_COOKIE);
     return json({ ok: true });
-  } catch (cause) {
-    return apiFailure(cause);
-  }
+  } catch (cause) { return apiFailure(cause); }
 }
