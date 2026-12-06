@@ -1,21 +1,6 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
   "buildCommand": "npm run build",
-  "installCommand": "npm ci",
-  "outputDirectory": ".next",
-  "env": {
-    "NEXT_PUBLIC_SUPABASE_URL": "@next_public_supabase_url",
-    "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY": "@next_public_supabase_publishable_key",
-    "SUPABASE_SECRET_KEY": "@supabase_secret_key",
-    "NEXT_PUBLIC_SITE_URL": "@next_public_site_url",
-    "RADAR_ADMIN_LOGIN_EMAIL": "@radar_admin_login_email",
-    "RADAR_ADMIN_LOGIN_PASSWORD": "@radar_admin_login_password",
-    "RADAR_ADMIN_SESSION_SECRET": "@radar_admin_session_secret",
-    "RADAR_RATE_LIMIT_SECRET": "@radar_rate_limit_secret"
-  },
-  "crons": [
-    {
-      "path": "/api/cron/revalidate",
-      "schedule": "0 */6 * * *"
-    }
-  ]
+  "installCommand": "npm ci"
 }

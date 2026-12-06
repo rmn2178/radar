@@ -1,9 +1,10 @@
 import type { MetadataRoute } from 'next';
 import { loadSiteData } from '@/lib/site-data';
+import { getSiteUrl } from '@/lib/site-url';
 export const dynamic = 'force-dynamic';
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const content = await loadSiteData();
-  const base = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+  const base = getSiteUrl();
   const entries: MetadataRoute.Sitemap = [];
   for (const page of content.pages) entries.push({ url: `${base}${page.slug === 'home' ? '/' : `/${page.slug}`}`, lastModified: page.updated_at ? new Date(page.updated_at) : undefined, changeFrequency: 'weekly', priority: page.slug === 'home' ? 1 : 0.8 });
   for (const member of content.members) entries.push({ url: `${base}/members/${member.slug}`, changeFrequency: 'monthly', priority: 0.6 });
