@@ -29,13 +29,14 @@ export function SiteHeader({ settings, navigation }: Props) {
   const radarLogo = text(settings?.data, 'radar_logo', '/brand/radar-logo.png');
   const ritLogo = text(settings?.data, 'rit_logo', '/brand/rit-logo.jpg');
   const siteName = text(settings?.data, 'site_name', 'RADAR Centre');
+  const siteFullName = text(settings?.data, 'site_full_name', 'Rajalakshmi Advanced Diagnosis For Applied Radiomics');
   const isActive = (url: string) => url === '/' ? pathname === '/' : pathname === url || pathname.startsWith(`${url}/`);
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}${text(settings?.data, 'header_variant') === 'compact' ? ' is-compact' : ''}`}>
       <div className="header-inner">
         <Link href="/" className="brand-radar" aria-label={`${siteName} home`}>
           <Image src={radarLogo} alt="RADAR Centre emblem" width={80} height={80} priority className="logo-radar" unoptimized />
-          <span className="brand-wordmark">{siteName}</span>
+          <span className="brand-wordmark">{siteFullName}</span>
         </Link>
         <nav className="desktop-nav" aria-label="Primary">
           {links.map(item => {
