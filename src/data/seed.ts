@@ -28,7 +28,14 @@ const home=record('Home','home',{seo_title:'RADAR Centre | Rajalakshmi Institute
   ]},'light'),
   members(),events(),projects(),
   block('vision',{eyebrow:'06 / OUR NORTH STAR',heading:'Better diagnostics.\nMore possibilities.',description:vision,mission,objectives},'light'),
-  block('achievements',{eyebrow:'07 / RESEARCH NOTES',heading:'Research. Recognition. Progress.',description:'Faculty contributions recorded in the July–August 2026 activity summary.',limit:3}),closing()
+  block('achievements',{eyebrow:'07 / RESEARCH NOTES',heading:'Research. Recognition. Progress.',description:'Faculty contributions recorded in the July–August 2026 activity summary.',limit:3}),
+  block('timeline',{eyebrow:'08 / CENTRE JOURNEY',heading:'Milestones & outreach.',description:'Verified milestones and community activities recorded at RADAR Centre.',items:[
+    'August 2026 | Outreach Programme at Aditya Vidhyashram — demonstrating AI-Based Medical Scan Risk Assessment, Smart Alert System, and Blind Stick.',
+    'July–August 2026 | Faculty research contributions recorded in the RADAR activity summary, including two IEEE papers accepted.',
+    'Ongoing | Interdisciplinary student projects mentored in medical imaging, radiomics, RF sensing, and assistive healthcare.'
+  ]},'light'),
+  block('columns',{eyebrow:'09 / COLLABORATE',heading:'Clinical & academic partnerships.',description:'We welcome joint research proposals, imaging studies, and clinical problem statements from medical professionals, hospitals, and academic institutions.',second_heading:'Student innovation & mentorship.',second_description:'Undergraduate and postgraduate students at RIT work alongside faculty mentors to build practical diagnostic and assistive healthcare prototypes.'}),
+  closing()
 ]});
 const settings=record('Website settings','site',{site_name:'RADAR Centre',site_full_name:'Rajalakshmi Advanced Diagnosis For Applied Radiomics',site_tagline:'Research. Innovation. Healthcare.',institution:'Rajalakshmi Institute of Technology',initiative:'Future Tech RIT',radar_logo:'/brand/radar-logo.png',rit_logo:'/brand/rit-logo.jpg',phone:'+91 98840 76657',whatsapp_number:'919884076657',email:'',address:'Rajalakshmi Institute of Technology, Chennai',department:'Department of Electronics and Communication Engineering',footer_description:'Interdisciplinary research. Meaningful innovation. A healthier tomorrow.',seo_title:'RADAR Centre | Rajalakshmi Institute of Technology',seo_description:'Explore RADAR Centre at Rajalakshmi Institute of Technology — advancing research in medical imaging, radiomics, AI-driven healthcare and emerging engineering technologies.',theme:'ivory',header_variant:'standard',footer_variant:'standard',button_style:'solid'});
 const pages=[home,

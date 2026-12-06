@@ -23,10 +23,16 @@ function SectionEditor({ section, onChange, onRemove, onDuplicate, onMove, canMo
   onMove: (direction: -1 | 1) => void; canMoveUp: boolean; canMoveDown: boolean; expanded: boolean; onToggle: () => void;
 }) {
   const fields = sectionFields(section.type);
+  const previewLabel = typeof section.data.heading === 'string' && section.data.heading.trim()
+    ? section.data.heading.replace(/\n+/g, ' ')
+    : typeof section.data.eyebrow === 'string'
+      ? section.data.eyebrow
+      : '';
   return <div className={`admin-section-card ${section.visible ? '' : 'admin-section-hidden'}`}>
     <div className="admin-section-head">
       <button type="button" className="admin-section-toggle" onClick={onToggle} aria-expanded={expanded}>
         <Layers3 size={16} /><strong>{sectionLabels[section.type]}</strong>
+        {previewLabel && <span className="admin-field-help" style={{ margin: 0, fontWeight: 400 }}>— {previewLabel}</span>}
         {!section.visible && <span className="admin-badge admin-badge-draft">Hidden</span>}
       </button>
       <div className="admin-section-tools">
