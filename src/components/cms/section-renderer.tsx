@@ -1,10 +1,12 @@
+import Link from 'next/link';
 import type { ContentRecord, PublicData, Section } from '@/types/content';
 import { safeUrl, strings, text } from '@/lib/content';
 import { ButtonLink } from '@/components/ui/button-link';
 import { Reveal } from '@/components/ui/reveal';
 import { MediaImage } from '@/components/ui/media-image';
 import { EmptyState } from '@/components/ui/empty-state';
-import { AchievementCard, EventCard, MemberCard, ProjectCard, ResearchCard } from '@/components/public/cards';
+import { AchievementCard, EventCard, ProjectCard, ResearchCard } from '@/components/public/cards';
+import { MemberSlider } from '@/components/public/member-slider';
 import { EventExplorer, MemberExplorer, ProjectExplorer } from '@/components/public/explorers';
 import { ContactSection } from '@/components/public/contact-section';
 import { QuoteShowcase, type QuoteItem } from '@/components/public/quote-showcase';
@@ -46,7 +48,7 @@ export function SectionRenderer({ section, content, first = false }: { section: 
           <Reveal className="hero-copy">
             <Heading section={section} as={tag} />
             <Buttons section={section} />
-            {content.research_areas.length > 0 && <div className="hero-indicators">{ordered(content.research_areas).slice(0, 4).map(area => <span key={area.id}><ResearchIcon name={text(area.data, 'icon', 'scan')} size={14} />{area.title}</span>)}</div>}
+            {content.research_areas.length > 0 && <div className="hero-indicators">{ordered(content.research_areas).slice(0, 4).map(area => <Link key={area.id} href={`/research/${area.slug}`}><ResearchIcon name={text(area.data, 'icon', 'scan')} size={14} />{area.title}</Link>)}</div>}
           </Reveal>
           <Reveal delay={0.15} className="hero-visual">{image ? <div className="hero-image"><MediaImage src={image} alt={text(section.data, 'image_alt', 'RADAR research')} priority /></div> : <ResearchVisual />}</Reveal>
         </div>, 'hero-section');
@@ -105,8 +107,10 @@ export function SectionRenderer({ section, content, first = false }: { section: 
       return wrap(<Reveal><div className="section-head-row"><Heading section={section} as={tag} />{text(section.data, 'button_label') && <ButtonLink href={text(section.data, 'button_url', '/research')} variant="ghost">{text(section.data, 'button_label')}</ButtonLink>}</div>{areas.length === 0 ? <EmptyState title="Research areas coming soon" /> : <div className="research-grid">{areas.map((area, i) => <ResearchCard key={area.id} area={area} large={i === 0 && areas.length > 2} />)}</div>}</Reveal>);
     }
     case 'members': {
-      const members = take(content.members, limit);
-      return wrap(<Reveal><div className="section-head-row"><Heading section={section} as={tag} />{text(section.data, 'button_label') && <ButtonLink href={text(section.data, 'button_url', '/members')} variant="ghost">{text(section.data, 'button_label')}</ButtonLink>}</div>{limit === 0 ? <MemberExplorer members={ordered(content.members)} /> : members.length === 0 ? <EmptyState title="Member profiles coming soon" /> : <div className="member-grid">{members.map(member => <MemberCard key={member.id} member={member} />)}</div>}</Reveal>);
+      const orderedMembers = ordered(content.members);
+      const starred = orderedMembers.filter(member => member.is_featured);
+      const members = starred.length > 0 ? starred : take(content.members, limit);
+      return wrap(<Reveal><div className="section-head-row"><Heading section={section} as={tag} />{text(section.data, 'button_label') && <ButtonLink href={text(section.data, 'button_url', '/members')} variant="ghost">{text(section.data, 'button_label')}</ButtonLink>}</div>{limit === 0 ? <MemberExplorer members={orderedMembers} /> : members.length === 0 ? <EmptyState title="Member profiles coming soon" /> : <MemberSlider members={members} />}</Reveal>);
     }
     case 'events': {
       const events = take(content.events, limit);
@@ -129,6 +133,33 @@ export function SectionRenderer({ section, content, first = false }: { section: 
     case 'timeline': {
       const items = strings(section.data, 'items').map(item => item.split('|').map(part => part.trim()));
       return wrap(<Reveal><Heading section={section} as={tag} />{items.length === 0 ? <EmptyState title="Timeline coming soon" /> : <ol className="timeline">{items.map(([date, description], i) => <li key={i}><span className="timeline-date">{date}</span><p>{description}</p></li>)}</ol>}</Reveal>);
+    }
+    case 'methodology': {
+      const items = strings(section.data, 'items').map(item => {
+        const [title, ...rest] = item.split('|').map(part => part.trim());
+        return [title, rest.join(' | ')] as const;
+      });
+      return wrap(
+        <Reveal>
+          <Heading section={section} as={tag} />
+          {items.length === 0 ? (
+            <EmptyState title="Methodology coming soon" />
+          ) : (
+            <ol className="methodology-grid">
+              {items.map(([title, description], i) => (
+                <li key={i} className="methodology-card">
+                  <div className="methodology-head">
+                    <span className="methodology-step">{String(i + 1).padStart(2, '0')}</span>
+                    {i < items.length - 1 && <span className="methodology-arrow" aria-hidden="true">→</span>}
+                  </div>
+                  <h3>{title}</h3>
+                  {description && <p>{description}</p>}
+                </li>
+              ))}
+            </ol>
+          )}
+        </Reveal>,
+      );
     }
     case 'vision': {
       const mission = strings(section.data, 'mission');

@@ -19,7 +19,14 @@ const projects=()=>block('projects',{eyebrow:'05 / INNOVATION IN ACTION',heading
 const home=record('Home','home',{seo_title:'RADAR Centre | Rajalakshmi Institute of Technology',seo_description:'Engineering a healthier tomorrow. Explore interdisciplinary healthcare research at RADAR Centre, Rajalakshmi Institute of Technology.',sections:[
   block('hero',{eyebrow:'RAJALAKSHMI INSTITUTE OF TECHNOLOGY · FUTURE TECH RIT · ECE',heading:'Engineering a\nhealthier tomorrow.',description:'Advancing healthcare through interdisciplinary research in medical imaging, radiomics, artificial intelligence and emerging engineering technologies.',button_label:'Explore our research',button_url:'/research',secondary_label:'Discover RADAR',secondary_url:'/about'}),
   block('quote',{quote_text:'Where engineering meets human wellbeing, innovation finds its purpose.',attribution:'RADAR Centre'},'light'),
-  block('editorial',{eyebrow:'01 / MEET RADAR',heading:'Research beyond\nboundaries.',description:about,button_label:'The centre & our purpose',button_url:'/about'},'split'),research(),members(),events(),projects(),
+  block('editorial',{eyebrow:'01 / MEET RADAR',heading:'Research beyond\nboundaries.',description:about,button_label:'The centre & our purpose',button_url:'/about'},'split'),research(),
+  block('methodology',{eyebrow:'RESEARCH METHODOLOGY',heading:'From signal to diagnosis.',description:'Four connected stages bridging sensing hardware, quantitative imaging, and intelligent diagnostic prototypes.',items:[
+    'Sensing & Acquisition | RF, microwave, and biomedical sensing approaches capturing non-invasive physiological and imaging data.',
+    'Radiomic Feature Extraction | Quantitative analysis of medical images to uncover structural and textural patterns beyond visual inspection.',
+    'AI & Modelling | Machine learning and deep learning pipelines translating extracted features into interpretable risk assessments.',
+    'Prototype & Translation | Student-led assistive and diagnostic hardware-software systems developed with faculty and clinical guidance.'
+  ]},'light'),
+  members(),events(),projects(),
   block('vision',{eyebrow:'06 / OUR NORTH STAR',heading:'Better diagnostics.\nMore possibilities.',description:vision,mission,objectives},'light'),
   block('achievements',{eyebrow:'07 / RESEARCH NOTES',heading:'Research. Recognition. Progress.',description:'Faculty contributions recorded in the July–August 2026 activity summary.',limit:3}),closing()
 ]});

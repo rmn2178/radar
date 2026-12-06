@@ -14,7 +14,7 @@ export interface ContentRecord {
   created_at?: string;
   updated_at?: string;
 }
-export const sectionTypes = ['hero', 'editorial', 'rich_text', 'image_text', 'gallery', 'quote', 'research', 'members', 'events', 'projects', 'achievements', 'statistics', 'timeline', 'vision', 'cta', 'contact', 'divider', 'spacer', 'image', 'columns'] as const;
+export const sectionTypes = ['hero', 'editorial', 'rich_text', 'image_text', 'gallery', 'quote', 'research', 'members', 'events', 'projects', 'achievements', 'statistics', 'timeline', 'methodology', 'vision', 'cta', 'contact', 'divider', 'spacer', 'image', 'columns'] as const;
 export type SectionType = typeof sectionTypes[number];
 export interface Section {
   id: string;
