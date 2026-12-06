@@ -4,8 +4,7 @@ import { loadSiteData, pageOf, settingsOf } from '@/lib/site-data';
 import { pageMetadata } from '@/lib/metadata';
 import { text } from '@/lib/content';
 
-export const dynamic = 'force-dynamic';
-export const revalidate = 3600; // ISR: revalidate every 1 hour on Vercel (60x faster than force-dynamic)
+export const revalidate = 3600; // ISR: revalidate every 1 hour
 export async function generateMetadata() { const content = await loadSiteData(); return pageMetadata(pageOf(content, 'home'), content, 'RADAR Centre'); }
 export default async function HomePage() {
   const content = await loadSiteData();

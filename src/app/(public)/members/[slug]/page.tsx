@@ -8,7 +8,7 @@ import { MediaImage } from '@/components/ui/media-image';
 import { EventCard, ProjectCard } from '@/components/public/cards';
 import { Reveal } from '@/components/ui/reveal';
 import { EmptyState } from '@/components/ui/empty-state';
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600; // ISR
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) { const { slug } = await params; const content = await loadSiteData(); const member = content.members.find(m => m.slug === slug); if (!member) notFound(); return { title: member.title, description: text(member.data, 'biography').slice(0, 160) }; }
 export default async function MemberPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

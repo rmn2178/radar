@@ -3,7 +3,7 @@ import { SiteFooter } from '@/components/layout/site-footer';
 import { PreviewBanner } from '@/components/cms/preview-banner';
 import { loadSiteData, settingsOf } from '@/lib/site-data';
 
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600;
 
 export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const content = await loadSiteData();

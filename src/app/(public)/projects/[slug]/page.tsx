@@ -4,7 +4,7 @@ import { strings, text } from '@/lib/content';
 import { BackLink, ChipList, CoverFrame, ExternalLinks, GalleryGrid, ProseBlock } from '@/components/public/detail';
 import { Reveal } from '@/components/ui/reveal';
 import type { ContentRecord } from '@/types/content';
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600; // ISR
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) { const { slug } = await params; const content = await loadSiteData(); const project = content.projects.find(p => p.slug === slug); if (!project) notFound(); return { title: project.title, description: text(project.data, 'short_description') }; }
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;

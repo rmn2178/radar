@@ -5,7 +5,6 @@ import { text, strings } from '@/lib/content';
 import { MembersPageClient } from '@/components/public/members-page';
 import type { ContentRecord } from '@/types/content';
 
-export const dynamic = 'force-dynamic';
 export const revalidate = 3600; // ISR
 
 export async function generateMetadata() {

@@ -1,3 +1,4 @@
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { z } from 'zod';
 import { isCollection } from '@/lib/content';
 import { requireAdminApi } from '@/lib/auth/require-admin';
@@ -34,6 +35,10 @@ export async function POST(request: Request, context: { params: Promise<{ collec
     const body = await readJson(request) as { record?: unknown; intent?: unknown } | null;
     const intent: SaveIntent = intentSchema.parse(body?.intent ?? 'draft');
     const record = await saveRecord(supabase, user.id ?? null, collection, body?.record, intent);
+    if (intent === 'publish' || intent === 'archive') {
+      revalidateTag('public-data', 'max');
+      revalidatePath('/', 'layout');
+    }
     return json({ record });
   } catch (cause) { return apiFailure(cause); }
 }
@@ -46,6 +51,8 @@ export async function DELETE(request: Request, context: { params: Promise<{ coll
     const body = await readJson(request) as { id?: unknown } | null;
     const id = z.uuid().parse(body?.id);
     await deleteRecord(supabase, user.id ?? null, collection, id);
+    revalidateTag('public-data', 'max');
+    revalidatePath('/', 'layout');
     return json({ ok: true });
   } catch (cause) { return apiFailure(cause); }
 }

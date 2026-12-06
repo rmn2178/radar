@@ -6,7 +6,7 @@ import { ResearchCard } from '@/components/public/cards';
 import { ResearchIcon } from '@/components/public/research-icon';
 import { Reveal } from '@/components/ui/reveal';
 import type { ContentRecord } from '@/types/content';
-export const dynamic = 'force-dynamic';
+export const revalidate = 3600; // ISR
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) { const { slug } = await params; const content = await loadSiteData(); const area = content.research_areas.find(a => a.slug === slug); if (!area) notFound(); return { title: area.title, description: text(area.data, 'description') }; }
 export default async function ResearchAreaPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
