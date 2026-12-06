@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { AchievementCard, EventCard, MemberCard, ProjectCard, ResearchCard } from '@/components/public/cards';
 import { EventExplorer, MemberExplorer, ProjectExplorer } from '@/components/public/explorers';
 import { ContactSection } from '@/components/public/contact-section';
+import { QuoteShowcase, type QuoteItem } from '@/components/public/quote-showcase';
 import { ResearchVisual } from '@/components/public/research-visual';
 import { ResearchIcon } from '@/components/public/research-icon';
 import { PlaceholderArt } from '@/components/public/placeholder-art';
@@ -50,8 +51,29 @@ export function SectionRenderer({ section, content, first = false }: { section: 
           <Reveal delay={0.15} className="hero-visual">{image ? <div className="hero-image"><MediaImage src={image} alt={text(section.data, 'image_alt', 'RADAR research')} priority /></div> : <ResearchVisual />}</Reveal>
         </div>, 'hero-section');
     }
-    case 'quote':
-      return wrap(<Reveal><figure className="quote-strip"><span className="gold-rule" aria-hidden="true" /><blockquote>{text(section.data, 'quote_text')}</blockquote>{text(section.data, 'attribution') && <figcaption>— {text(section.data, 'attribution')}</figcaption>}</figure></Reveal>);
+    case 'quote': {
+      const inlineText = text(section.data, 'quote_text');
+      const items: QuoteItem[] = [];
+      if (inlineText) {
+        items.push({
+          id: `${section.id}-inline`,
+          text: inlineText,
+          attribution: text(section.data, 'attribution'),
+          role: text(section.data, 'attribution_role'),
+        });
+      }
+      for (const q of ordered(content.quotes)) {
+        const qText = text(q.data, 'quote_text');
+        if (!qText || items.some(item => item.text === qText)) continue;
+        items.push({
+          id: q.id,
+          text: qText,
+          attribution: text(q.data, 'attribution'),
+          role: text(q.data, 'attribution_role'),
+        });
+      }
+      return wrap(<Reveal><QuoteShowcase quotes={items} eyebrow={text(section.data, 'eyebrow')} /></Reveal>);
+    }
     case 'editorial': {
       const image = text(section.data, 'image');
       if (variant === 'split') return wrap(

@@ -17,7 +17,7 @@ const baseSectionFields = [f('eyebrow','Eyebrow'),f('heading','Heading'),f('desc
 export function sectionFields(type: Section['type']): FieldDefinition[] {
   const buttons = [f('button_label','Primary button label'),f('button_url','Primary destination','url'),f('secondary_label','Secondary button label'),f('secondary_url','Secondary destination','url')];
   if(type==='divider'||type==='spacer') return [];
-  if(type==='quote') return [f('quote_text','Quote text','textarea'),f('attribution','Attribution')];
+  if(type==='quote') return [f('eyebrow','Eyebrow'),f('quote_text','Quote text','textarea'),f('attribution','Attribution'),f('attribution_role','Attribution role')];
   if(type==='gallery') return [...baseSectionFields,f('images','Images','gallery')];
   if(type==='image') return [f('image','Image','image'),f('image_alt','Alternative text'),f('caption','Caption')];
   if(type==='vision') return [...baseSectionFields,f('mission','Mission statements','list'),f('objectives','Objectives','list')];
