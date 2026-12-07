@@ -34,7 +34,7 @@ export function actionLabel(action: string): string {
     'content.create': 'Created', 'content.draft': 'Saved draft', 'content.publish': 'Published',
     'content.archive': 'Archived', 'content.delete': 'Deleted', 'content.restore': 'Restored revision',
     'media.upload': 'Uploaded media', 'media.update': 'Updated media', 'media.delete': 'Deleted media',
-    'enquiry.read': 'Read enquiry', 'enquiry.resolved': 'Resolved enquiry', 'enquiry.unread': 'Reopened enquiry', 'enquiry.delete': 'Deleted enquiry',
+    'enquiry.read': 'Read enquiry', 'enquiry.resolved': 'Resolved enquiry', 'enquiry.unread': 'Reopened enquiry', 'enquiry.delete': 'Deleted enquiry', 'enquiry.export': 'Exported enquiries',
   };
   return labels[action] ?? action;
 }

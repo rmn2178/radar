@@ -14,9 +14,16 @@ export async function fetchRecord(supabase: SupabaseClient, collection: Collecti
   return data as ContentRecord | null;
 }
 
+const ACTIVITY_RETENTION_MS = 7 * 24 * 60 * 60 * 1000;
+
 export async function logActivity(supabase: SupabaseClient, actor: string | null, action: string, entityType: string, entityId: string | null): Promise<void> {
   const { error } = await supabase.from('admin_activity_logs').insert({ actor, action, entity_type: entityType, entity_id: entityId });
   if (error) console.error('[radar] activity log insert failed:', error.message);
+
+  // Enforce 7-day retention opportunistically in addition to scheduled DB cleanup.
+  const cutoff = new Date(Date.now() - ACTIVITY_RETENTION_MS).toISOString();
+  const { error: pruneError } = await supabase.from('admin_activity_logs').delete().lt('created_at', cutoff);
+  if (pruneError) console.error('[radar] activity log prune failed:', pruneError.message);
 }
 
 async function snapshotRevision(supabase: SupabaseClient, actor: string | null, collection: Collection, current: ContentRecord): Promise<void> {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Loader2, Mail, Trash2 } from 'lucide-react';
+import { Download, Loader2, Mail, Trash2 } from 'lucide-react';
 import type { Enquiry } from '@/types/content';
 import { adminRequest, errorMessage, timestamp, useAdminQuery } from './api';
 import { EmptyState, Loading, Modal, Notice, PageHeading, StatusBadge, useConfirmation } from './ui';
@@ -13,6 +13,7 @@ export function EnquiriesManager() {
   const [filter, setFilter] = useState<typeof filters[number]>('all');
   const [selected, setSelected] = useState<Enquiry | null>(null);
   const [busyId, setBusyId] = useState('');
+  const [exporting, setExporting] = useState(false);
   const [actionError, setActionError] = useState('');
   const { confirm, dialog } = useConfirmation();
   const enquiries = (data?.enquiries ?? []).filter(enquiry => filter === 'all' || enquiry.status === filter);
@@ -38,6 +39,28 @@ export function EnquiriesManager() {
     setBusyId('');
   }
 
+  async function exportExcel() {
+    setExporting(true); setActionError('');
+    try {
+      const query = filter === 'all' ? '' : `?status=${encodeURIComponent(filter)}`;
+      const response = await fetch(`/api/admin/enquiries/export${query}`, { credentials: 'same-origin' });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { error?: string } | null;
+        throw new Error(body?.error || 'Could not export enquiries.');
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `radar-enquiries${filter === 'all' ? '' : `-${filter}`}-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    } catch (cause) { setActionError(errorMessage(cause)); }
+    setExporting(false);
+  }
+
   return <div className="admin-page">
     <PageHeading eyebrow="MANAGE" title="Enquiries" description="Messages submitted through the public contact form. Only administrators can read them." />
     {actionError && <Notice>{actionError}</Notice>}
@@ -51,7 +74,13 @@ export function EnquiriesManager() {
             {item === 'unread' && (data?.enquiries ?? []).some(enquiry => enquiry.status === 'unread') && <span className="admin-tab-dot" />}
           </button>)}
         </div>
-        <span className="admin-toolbar-count">{enquiries.length} message{enquiries.length === 1 ? '' : 's'}</span>
+        <div className="admin-row-actions">
+          <span className="admin-toolbar-count">{enquiries.length} message{enquiries.length === 1 ? '' : 's'}</span>
+          <button type="button" className="admin-button admin-button-secondary admin-button-small" disabled={exporting || enquiries.length === 0} onClick={() => void exportExcel()}>
+            {exporting ? <Loader2 size={14} className="admin-spin" /> : <Download size={14} />}
+            Export Excel
+          </button>
+        </div>
       </div>
       {enquiries.length === 0 ? <EmptyState title="No enquiries" description={filter === 'all' ? 'Messages from the contact form will appear here.' : `No ${filter} enquiries right now.`} />
         : <div className="admin-table-wrap"><table className="admin-table">

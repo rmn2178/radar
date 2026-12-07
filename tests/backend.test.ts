@@ -7,6 +7,7 @@ import { collections } from '../src/types/content';
 
 const migration = readFileSync(join(process.cwd(), 'supabase/migrations/0001_core_schema.sql'), 'utf8');
 const storage = readFileSync(join(process.cwd(), 'supabase/migrations/0002_storage.sql'), 'utf8');
+const retention = readFileSync(join(process.cwd(), 'supabase/migrations/0003_activity_retention.sql'), 'utf8');
 const seedSql = readFileSync(join(process.cwd(), 'supabase/seed/initial-radar-content.sql'), 'utf8');
 
 test('migration enables RLS and covers every collection with an admin-only policy', () => {
@@ -77,4 +78,12 @@ test('seed SQL preserves undated events and the blank contact email', () => {
   const settings = seedSql.split('\n').find(line => line.includes('insert into public.site_settings'));
   assert.ok(settings);
   assert.ok(settings.includes('"email":""'), 'contact email must remain blank until confirmed');
+});
+
+test('activity log retention migration enforces 7-day pruning safely', () => {
+  assert.match(retention, /function public\.prune_old_admin_activity_logs\(\)/);
+  assert.match(retention, /security definer/);
+  assert.match(retention, /set search_path = public, pg_temp/);
+  assert.match(retention, /interval '7 days'/);
+  assert.match(retention, /revoke all on function public\.prune_old_admin_activity_logs\(\) from public, anon, authenticated/);
 });

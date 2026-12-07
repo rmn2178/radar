@@ -8,7 +8,7 @@ import type { Activity } from '@/types/content';
 export function ActivityLog() {
   const { data, error, loading } = useAdminQuery<{ activity: Activity[] }>('/api/admin/activity');
   return <div className="admin-page">
-    <PageHeading eyebrow="MANAGE" title="Activity Log" description="A record of administrative actions: content changes, media uploads and enquiry handling." />
+    <PageHeading eyebrow="MANAGE" title="Activity Log" description="Administrative actions from the last 7 days: content changes, media uploads and enquiry handling. Older entries are automatically deleted." />
     {error && <Notice>{error}</Notice>}
     {loading && <Loading />}
     {!loading && !error && (data?.activity.length === 0
